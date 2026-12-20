@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>楷俊 KaiJun</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 自信、有作品撐腰的創作者個人站，觀眾和廠商都能逛
+   IDEA: 剪輯師的「縮圖牆」：整站像一面排好的作品牆，滑過去翻出幕後數據
+   PICTURE: 首屏右側是最高觀看作品組成的縮圖拼貼，每格標觀看數
+   COLOUR and TYPE: 米白紙底、深墨字、特戰紅當唯一強調色；Noto Serif TC 900 標題 + Noto Sans TC 內文
+   LAYOUT: 置頂導覽 → 首屏 → 頻道 → 作品牆 → 頻道系列 → 直播 → 關於 → 合作 → 頁尾 */
+:root{color-scheme:light dark;--bg:light-dark(#f3efe6,#14120f);--ink:light-dark(#1b1916,#efe9dd);--mute:light-dark(#6b6459,#a39a8c);--line:light-dark(#dcd4c4,#2e2a24);--card:light-dark(#fffdf8,#1e1b17);--acc:light-dark(#d93a3f,#ff5a5f);--accbg:light-dark(#fbe3e2,#3a1d1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4vw,44px);font-weight:900}
+a{color:inherit}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}.in{max-width:1240px;margin:0 auto}
+.lead{color:var(--mute);max-width:60ch;margin:12px 0 0}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:1.5px solid var(--ink);text-decoration:none;font-weight:700;font-size:15px;background:none;color:var(--ink);cursor:pointer}
+.btn.p{background:var(--ink);color:var(--bg)}.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+@media(max-width:600px){
+html body .wall,html body #gMod{grid-template-columns:1fr 1fr;gap:10px}
+html body .wall .tile::before,html body .sheet .tile:not(:first-child)::before,html body .rank .tile:not(:first-child)::before{display:none}
+html body .wall .tile .bdg,html body .sheet .tile:not(:first-child) .bdg,html body .rank .tile:not(:first-child) .bdg{display:none}
+html body .wall .tile .nm,html body .sheet .tile:not(:first-child) .nm,html body .rank .tile:not(:first-child) .nm{font-size:13px;line-height:1.3;padding:20px 8px 7px}
+html body .tile .vw{font-size:11px;padding:1px 7px;top:6px;right:6px}
+html body .rank .tile:not(:first-child) .rk{font-size:28px;top:4px;left:8px}
+html body .sheet{grid-template-columns:1fr 1fr;gap:8px}html body .sheet .tile:nth-child(1){grid-column:span 2;grid-row:auto}html body .sheet .tile:nth-child(6){display:none}
+html body .tl li{grid-template-columns:5.4em minmax(0,1fr);gap:10px}
+html body .stats{gap:8px}html body .stats small{font-size:12px;line-height:1.4;display:block}
+html body .hero h1{font-size:56px}
+html body .gh .gs,html body .cph .gs{gap:14px}
+html body .sub2 span{font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .in{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);max-width:none}
+.logo{font:900 20px "Noto Serif TC",serif;text-decoration:none;margin-right:auto;white-space:nowrap}.logo span{color:var(--acc)}
+.nav nav{display:flex;gap:4px;overflow-x:auto}.nav nav a{text-decoration:none;padding:8px 12px;border-radius:999px;font-size:15px;white-space:nowrap;color:var(--mute)}.nav nav a:hover{color:var(--ink);background:var(--line)}
+@media(max-width:600px){.nav .in{flex-wrap:wrap;gap:6px}.nav nav{width:100%}}
+</style>
+<header class="nav"><div class="in">
+<a class="logo" href="#top">楷俊 <span>KaiJun</span></a>
+<nav aria-label="主要導覽"><a href="#yt">頻道</a><a href="#works">作品</a><a href="#live">直播</a><a href="#about">關於</a><a href="#hire">合作</a></nav>
+</div></header>
+
+<style>
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,4vw,64px);align-items:center}
+.hero h1{font-size:clamp(52px,8vw,96px);font-weight:900;line-height:1}
+.role{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}.role span{font-size:14px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+.hero .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:34px;border-top:1px solid var(--line);padding-top:20px}
+.stats b{display:block;font:900 clamp(26px,3.2vw,38px)/1 "Noto Serif TC",serif}.stats small{color:var(--mute);font-size:13px}
+.sheet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;transform:rotate(-1.2deg)}
+.sheet .tile:nth-child(1){grid-column:span 2;grid-row:span 2}
+@media(max-width:860px){.hero .in{grid-template-columns:1fr}.sheet{transform:none}}
+</style>
+<section class="band hero" id="top"><div class="in">
+<div>
+<h1>楷俊<br>KaiJun</h1>
+<div class="role"><span>特戰英豪創作者</span><span>Minecraft 實況</span><span>Twitch 實況主</span><span>影片剪輯・模組開發</span></div>
+<p class="lead">做特戰英豪的選手故事和教學，也經營 Minecraft 的長期生存系列。自己的片自己剪，也幫其他創作者剪長片、短影音，寫 Minecraft 模組。最近開始在 Twitch 開台，歡迎來看台，也歡迎來談合作。</p>
+<div class="acts"><a class="btn p" href="#works">看作品</a><a class="btn" href="#hire">合作洽詢</a></div>
+<div class="stats">
+<div><b>3.3 萬</b><small>兩個頻道總訂閱</small></div>
+<div><b>400+</b><small>自己頻道的長影片</small></div>
+<div><b>1,500 萬+</b><small>幫人剪的影片總觀看</small></div>
+</div>
+</div>
+<div class="sheet" id="sheet" aria-label="代表作品"></div>
+</div></section>
+
+<style>
+.socials{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.so{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-decoration:none;transition:border-color .15s,transform .15s}
+.so:hover{border-color:var(--ink);transform:translateY(-2px)}
+.so svg{width:26px;height:26px;flex:none}.so b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.so small{color:var(--mute);font-size:13px}
+.so.main{grid-row:span 2;padding:20px}.so img{flex:none}.so.main img{width:56px!important;height:56px!important}.so.main b{font:900 21px/1.25 "Noto Serif TC",serif;white-space:normal}
+@media(max-width:600px){.socials{grid-template-columns:1fr 1fr}.so.main{grid-column:span 2;grid-row:auto}}
+</style>
+<style>
+.tick{overflow:hidden;border-block:1px solid var(--line);background:var(--ink);color:var(--bg)}
+.tick div{display:flex;gap:36px;width:max-content;padding:14px 0;font-weight:700;white-space:nowrap}
+.tick span::after{content:"✦";margin-left:36px;color:var(--acc)}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.tick{overflow-x:auto;scrollbar-width:none}.tick::-webkit-scrollbar{display:none}.tick div{padding-inline:16px}}
+</style>
+<div class="tick" aria-label="數據摘要"><div id="tick"></div></div>
+
+<section class="band" id="channels"><div class="in">
+<div class="socials" id="socials"></div>
+</div></section>
+
+<style>
+.chs{display:grid;gap:24px;margin-top:30px}
+.chp{border-radius:22px;overflow:hidden;color:#f1ece4;position:relative}
+.chp.vt{background:#16181e}.chp.mc{background:#1c2316}
+.chh{display:flex;flex-wrap:wrap;align-items:center;gap:18px;padding:26px clamp(18px,3vw,34px);border-bottom:1px solid rgba(255,255,255,.09);position:relative;overflow:hidden}
+.chh>svg{position:absolute;right:-20px;top:-30px;width:340px;height:200px;opacity:.5;pointer-events:none}
+.chh .av{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:var(--k);flex:none;position:relative}
+.chh .av{background:none;padding:0}.chh .av img{width:68px;height:68px;border-radius:50%;object-fit:cover;display:block;box-shadow:0 0 0 3px var(--k)}
+.chh h3{font-size:clamp(22px,2.6vw,30px)}.chh p{margin:4px 0 0;color:#b9b0a2;font-size:14px}
+.kp{display:flex;gap:clamp(16px,3vw,34px);margin-left:auto;flex-wrap:wrap;position:relative}.kp b{display:block;font:900 clamp(22px,2.4vw,28px)/1.1 "Noto Serif TC",serif}.kp small{color:#a59c8e;font-size:12px}
+.chh .btn{border-color:#f1ece4;color:#f1ece4;position:relative}
+.chb{padding:26px clamp(18px,3vw,34px) 32px;display:grid;gap:30px}
+.lbl{font-size:13px;color:#a59c8e;font-weight:700;margin:0 0 12px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}.lbl a{font-weight:500;text-decoration:none;color:#d8d0c2}
+.rank{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.rank .rk{position:absolute;left:12px;top:4px;font:900 52px/1 "Noto Serif TC",serif;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.sc{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s,transform .2s}
+.sc:hover{border-color:rgba(255,255,255,.28);transform:translateY(-3px)}
+.cov{height:112px;position:relative;background:var(--k);overflow:hidden}
+.cov svg{position:absolute;inset:0;width:100%;height:100%}
+.cov b{position:absolute;left:16px;bottom:12px;font:900 22px "Noto Serif TC",serif;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.cov span{position:absolute;right:12px;top:12px;font-size:12px;padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.4);color:#fff}
+.sc p{margin:14px 16px 2px;color:#b9b0a2;font-size:14px}
+.sc ul{list-style:none;margin:0;padding:6px 16px 14px}
+.sc li a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;text-decoration:none;padding:9px 0 8px;border-top:1px solid rgba(255,255,255,.07);font-size:14px}
+.sc li a:hover .t{color:#fff;text-decoration:underline}
+.sc li .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e6dfd2}.sc li .v{font-weight:700;white-space:nowrap}
+.sc li i{grid-column:1/-1;height:4px;border-radius:2px;background:rgba(255,255,255,.08);display:block}.sc li i::before{content:'';display:block;height:100%;width:var(--w);border-radius:2px;background:var(--k)}
+.story{border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:20px 20px 10px;background:rgba(255,255,255,.03)}
+.sh{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.sh h4{margin:0;font:900 24px "Noto Serif TC",serif}.sh p{margin:6px 0 0;color:#b9b0a2;font-size:14px;max-width:58ch}.sh .kp b{font-size:24px}
+.stop.hot::before{background:#e8c547;border-color:#e8c547}.stop.hot span{color:#e8c547;font-weight:700}
+.stop .cv{display:block;aspect-ratio:16/9;border-radius:8px;margin:0 0 8px;position:relative;overflow:hidden;background:hsl(var(--h) 25% 24%)}.stop .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mcg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.rail{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,1fr);overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 2px 6px}
+.stop{scroll-snap-align:start;position:relative;padding:22px 14px 4px 0;border-top:4px dashed #8fae5d}
+.stop::before{content:'';position:absolute;top:-12px;left:0;width:20px;height:20px;border-radius:4px;background:#1c2316;border:4px solid #8fae5d}
+.stop:last-child::before{background:#8fae5d}
+.stop a{text-decoration:none;display:block}.stop small{color:#a59c8e;display:block;font-size:12px}.stop b{display:block;font-size:15px;line-height:1.35;margin-top:3px;color:#f1ece4}.stop a:hover b{text-decoration:underline}.stop span{font-size:12px;color:#c6d6a8}
+.feat{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;overflow:hidden}
+.feat .tile{border-radius:0}.feat div{padding:14px 16px 16px}.feat b{display:block;font-size:17px}.feat p{margin:4px 0 0;color:#b9b0a2;font-size:14px}
+@media(max-width:860px){.rank{grid-template-columns:1fr 1fr}.rank .tile:first-child{grid-column:span 2}.mcg{grid-template-columns:1fr}.kp{margin-left:0;width:100%}}
+</style>
+<section class="band" id="yt" style="border-top:1px solid var(--line)"><div class="in">
+<div class="top"><div><h2>我的頻道</h2><p class="lead">自己企劃、自己拍、自己剪。特戰英豪做教學和選手故事，Minecraft 做長期生存企劃。</p></div>
+<a class="btn" href="https://www.youtube.com/@KaiJun-ef3fc">到 YouTube 訂閱</a></div>
+<div class="chs">
+
+<article class="chp vt" style="--k:#e5484d">
+<header class="chh">
+<svg viewBox="0 0 340 200" aria-hidden="true" fill="none" stroke="#e5484d" stroke-opacity=".35"><circle cx="230" cy="110" r="70"/><circle cx="230" cy="110" r="38"/><path d="M230 20v50M230 150v50M140 110h50M270 110h50"/><path d="M60 0l60 200M90 0l60 200" stroke-opacity=".15" stroke-width="10"/></svg>
+<span class="av"><img src="av/vt.jpg" alt=""></span>
+<div><h3>KaiJun0109 楷俊</h3><p>特戰英豪・選手故事、職業打法、新手教學、造型評測</p></div>
+<div class="kp"><div><b>2.7 萬</b><small>訂閱</small></div><div><b>249</b><small>部影片</small></div><div><b>13.6 萬</b><small>最高單支觀看</small></div></div>
+</header>
+<div class="chb">
+<div><p class="lbl"><span>最近上片</span><a href="https://www.youtube.com/@KaiJun-ef3fc/videos">看全部影片 →</a></p><div class="rank" id="vtNew"></div></div>
+<div><p class="lbl"><span>熱門 TOP 3</span></p><div class="rank" id="vtTop"></div></div>
+<div><p class="lbl"><span>固定系列</span><span>長條是系列內的觀看比例</span></p><div class="sgrid" id="vtSeries"></div></div>
+</div>
+</article>
+
+<article class="chp mc" style="--k:#7a9a48">
+<header class="chh">
+<svg viewBox="0 0 340 200" aria-hidden="true"><g fill="#8fae5d" fill-opacity=".18"><rect x="200" y="40" width="40" height="40"/><rect x="240" y="40" width="40" height="40" fill-opacity=".1"/><rect x="240" y="80" width="40" height="40"/><rect x="280" y="80" width="40" height="40" fill-opacity=".1"/><rect x="160" y="120" width="40" height="40" fill-opacity=".1"/><rect x="280" y="0" width="40" height="40"/></g></svg>
+<span class="av"><img src="av/mc.webp" alt=""></span>
+<div><h3>楷俊 KaiJun</h3><p>@KaiJun0109・Minecraft 長期生存、團體企劃與合作影片</p></div>
+<div class="kp"><div><b>6,180</b><small>訂閱</small></div><div><b>173</b><small>部影片</small></div><div><b>7.6 萬</b><small>最高單支觀看</small></div></div>
+<a class="btn" href="https://www.youtube.com/@KaiJun0109">看頻道</a>
+</header>
+<div class="chb">
+<div><p class="lbl"><span>熱門 TOP 3</span></p><div class="rank" id="mcTop"></div></div>
+<div class="story"><div class="sh"><div><h4>Kaiの生存之旅</h4><p>2023 年開始的單人生存，從一間小木屋蓋到整個小鎮。91 集，每一集都有一台新機器或新建築。</p></div><div class="kp"><div><b>91</b><small>集</small></div><div><b>5.6 萬</b><small>最高觀看</small></div></div></div>
+<div class="rail" id="mcJourney"></div><p style="margin:6px 0 4px;font-size:12px;color:#8f877b">左右滑動看完整故事線 →</p></div>
+<div class="story"><div class="sh"><div><h4>無限軌道計畫</h4><p>加入秋風團的多人生存企劃，從挖礦開始，一路用機械動力把整個世界用鐵路串起來，45 集完結。</p></div><div class="kp"><div><b>45</b><small>集・完結</small></div><div><b>8,657</b><small>最高觀看</small></div></div></div>
+<div class="rail" id="mcRail"></div><p style="margin:6px 0 4px;font-size:12px;color:#8f877b">左右滑動看完整故事線 →</p></div>
+<div><p class="lbl"><span>其他系列</span></p><div class="sgrid" id="mcSeries"></div></div>
+</div>
+</article>
+
+</div>
+</div></section>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:24px}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.filters button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 14px inherit;font-family:inherit;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.tile{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;display:block;text-decoration:none;color:#fff;background:radial-gradient(circle at 78% 22%,rgba(255,255,255,.2),transparent 50%),repeating-linear-gradient(135deg,rgba(255,255,255,.045) 0 12px,transparent 12px 24px),var(--c,#333);cursor:pointer;border:0;padding:0;font:inherit;text-align:left;width:100%}
+.tile::before{content:"";position:absolute;left:50%;top:44%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.16) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M9 7l8 5-8 5z%27 fill=%27white%27/%3E%3C/svg%3E") center/24px no-repeat}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile .nm{position:absolute;left:0;right:0;bottom:0;padding:28px 12px 10px;font-weight:700;font-size:15px;line-height:1.3;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+.tile .bdg{position:absolute;top:8px;left:8px;font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.6);font-weight:500}
+.tile .vw{position:absolute;top:8px;right:8px;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--acc);font-weight:700}
+.tile[hidden]{display:none}
+.miyc{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 88% 12%,rgba(255,168,214,.42),transparent 42%),radial-gradient(circle at 8% 100%,rgba(140,112,255,.38),transparent 50%),linear-gradient(140deg,#4d1f3f,#22112c 72%)}
+.miyc .spark{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.miyc .ring{position:absolute;right:-60px;top:-70px;width:260px;height:260px;border-radius:50%;border:1px solid rgba(243,214,230,.16);box-shadow:0 0 0 28px rgba(243,214,230,.04),0 0 0 56px rgba(243,214,230,.025)}
+.miyc .fan{position:absolute;right:5%;top:9%;bottom:12%;width:50%}
+.miyc .fr{position:absolute;top:0;height:100%;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:linear-gradient(165deg,#7a3466,#2c1436);border:2px solid #f3d6e6;box-shadow:0 14px 30px rgba(10,0,20,.45)}
+.miyc .fr::before{content:"";position:absolute;top:6px;left:50%;width:26%;height:4px;border-radius:2px;background:rgba(255,255,255,.55);transform:translateX(-50%);z-index:3}
+.miyc .fr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.miyc .fr .pl{position:absolute;left:50%;top:46%;width:30%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.22);transform:translate(-50%,-50%);z-index:2}
+.miyc .fr .pl::after{content:"";position:absolute;left:40%;top:30%;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent #fff}
+.miyc .fr .sd{position:absolute;right:6px;bottom:22%;display:grid;gap:6px;z-index:2}.miyc .fr .sd i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.75)}
+.miyc .fr .pb{position:absolute;left:8px;right:8px;bottom:8px;height:3px;border-radius:2px;background:rgba(255,255,255,.3);z-index:2}.miyc .fr .pb::after{content:"";display:block;height:100%;width:var(--p);border-radius:2px;background:#ff8fc7}
+.miyc .fr .who{position:absolute;left:8px;bottom:16px;display:flex;align-items:center;gap:5px;z-index:2}.miyc .fr .who img{position:static;width:16px;height:16px;border-radius:50%;border:1px solid #fff}.miyc .fr .who b{display:block;width:34px;height:4px;border-radius:2px;background:rgba(255,255,255,.8)}
+.miyc .fr:nth-child(1){right:46%;transform:rotate(-10deg) scale(.9);opacity:.85}.miyc .fr:nth-child(2){right:23%;transform:rotate(-3deg) scale(.95);z-index:1}.miyc .fr:nth-child(3){right:0;transform:rotate(5deg);z-index:2}
+.miyc .plat{position:absolute;left:16px;top:100px;display:flex;flex-direction:column;align-items:flex-start;gap:5px;z-index:3}.miyc .plat span{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#f3d6e6;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(243,214,230,.25)}
+.miyc .plat svg{width:13px;height:13px}
+.miyc .wave{position:absolute;left:16px;bottom:40px;display:flex;align-items:flex-end;gap:3px;height:18px}.miyc .wave i{width:4px;border-radius:2px;background:linear-gradient(#ff8fc7,#b59cff);opacity:.85}
+.miyc .num{position:absolute;left:16px;top:14px;text-shadow:0 2px 16px rgba(255,143,199,.45);font:900 54px/1 "Noto Serif TC",serif;color:#f3d6e6}.miyc .num small{display:block;font:700 12px "Noto Sans TC",sans-serif;margin-top:2px}
+.tile .pv{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);border:0;pointer-events:none;opacity:0;transition:opacity .3s}
+.tile .pv.on{opacity:1}
+.tile .ov{position:absolute;inset:0;background:linear-gradient(rgba(10,9,7,.15) 20%,rgba(10,9,7,.92));padding:14px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;opacity:0;transition:opacity .2s}
+.tile:hover .ov,.tile:focus-visible .ov{opacity:1}.tile:hover .nm,.tile:focus-visible .nm{opacity:0}
+.ov .m{font-size:12px;color:#d8d0c2}.ov .h{font-size:13px;line-height:1.45}.ov .t{font-weight:700;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}.chips span{font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid #6b6459;color:#e6dfd2}
+@media(hover:none){.tile .ov{opacity:0}.tile .nm{padding-top:20px}}
+.more{margin-top:18px;color:var(--mute);font-size:14px}
+.panel{margin-top:18px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:20px}
+.panel ol{margin:12px 0 0;padding-left:1.4em;columns:2 260px}.panel li{padding:3px 0}
+</style>
+<section class="band" id="works" style="border-top:1px solid var(--line)"><div class="in">
+<style>
+.clients{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:26px 0 30px}
+.cl-b{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s}
+.cl-b:hover{border-color:var(--mute);transform:translateY(-2px)}
+.cl-b[aria-selected=true]{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
+.cl-b img{width:56px;height:56px;border-radius:50%;flex:none;object-fit:cover;background:var(--line)}
+.cl-b[aria-selected=true] img{outline:3px solid var(--acc);outline-offset:2px}
+.cl-b b{display:block;font-size:17px}.cl-b small{color:var(--mute);font-size:13px;line-height:1.4;display:block}
+.cph{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;padding:20px 22px;border-radius:18px;background:var(--ink);color:var(--bg);margin-bottom:22px}
+.cph img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+.cph h3{font-size:26px}.cph p{margin:2px 0 0;opacity:.7;font-size:14px}
+.cph .gs{margin-left:auto;display:flex;flex-wrap:wrap;gap:22px}.cph .gs b{display:block;font:900 24px/1.1 "Noto Serif TC",serif}.cph .gs small{opacity:.65;font-size:12px}
+.cph .btn{border-color:var(--bg);color:var(--bg)}
+.sub2{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 0 14px;flex-wrap:wrap}.sub2 h4{margin:0;font:900 21px "Noto Serif TC",serif}.sub2 span{color:var(--mute);font-size:14px}
+#gMod{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.mw{display:flex;justify-content:center;margin-top:16px}
+.shortg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:16px;align-items:stretch}
+.shortg .tile{aspect-ratio:auto;min-height:240px}.shortg .tile::before{display:none}
+.eps{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.eps p{margin:0 0 10px;font-size:14px;color:var(--mute)}
+.eps ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.eps a{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);text-decoration:none;font-size:14px}
+.eps a:hover{border-color:var(--ink)}.eps a i{font-style:normal;font-weight:700;color:var(--acc)}
+@media(max-width:760px){.shortg{grid-template-columns:1fr}.cph .gs{margin-left:0}}
+</style>
+<div><h2>作品牆</h2><p class="lead">幫其他頻道做的作品。點頻道頭像切換，滑過卡片看觀看數、片長和我負責的部分。</p></div>
+<div class="clients" role="tablist" aria-label="合作頻道">
+<button class="cl-b" role="tab" aria-selected="true" data-c="cb"><img src="av/cb.webp" alt=""><span><b>方塊Boy</b><small>長片剪輯 23 支・客製模組 10 個</small></span></button>
+<button class="cl-b" role="tab" aria-selected="false" data-c="zc"><img src="av/zc.webp" alt=""><span><b>Zico利扣</b><small>長片剪輯 5 支・GTA6 系列</small></span></button>
+<button class="cl-b" role="tab" aria-selected="false" data-c="my"><img src="av/my.webp" alt=""><span><b>米歪</b><small>短影音剪輯 15 支</small></span></button>
+</div>
+
+<div class="cpanel" data-c="cb" role="tabpanel">
+<div class="cph"><img src="av/cb.webp" alt=""><div><h3>方塊Boy</h3><p>Minecraft 企劃頻道・剪輯師（2025.08 –）＋模組開發（2026.05 –）</p></div>
+<div class="gs"><div><b>23</b><small>支長片</small></div><div><b>1,534 萬</b><small>總觀看</small></div><div><b>10</b><small>個客製作品</small></div></div>
+<a class="btn" href="https://www.youtube.com/@cubeboy_tw">看頻道</a></div>
+<div class="sub2"><h4>長片剪輯</h4><span>照觀看數排序・最高單支 198 萬</span></div>
+<div class="wall" id="gEdit"></div><div class="mw"><button class="btn" id="moreEdit" aria-expanded="false">展開全部 23 支</button></div>
+<div class="sub2"><h4>客製模組</h4><span>NeoForge・其中 8 個模組和剪輯都是我</span></div>
+<div class="wall" id="gMod"></div>
+</div>
+
+<div class="cpanel" data-c="zc" role="tabpanel" hidden>
+<div class="cph"><img src="av/zc.webp" alt=""><div><h3>Zico利扣</h3><p>GTA6 系列・毛片以外全部剪輯（2026.11 –）</p></div>
+<div class="gs"><div><b>5</b><small>支長片</small></div><div><b>68 萬</b><small>總觀看</small></div><div><b>30.5 萬</b><small>最高單支</small></div></div>
+<a class="btn" href="https://www.youtube.com/@Zico_69">看頻道</a></div>
+<div class="wall" id="gZico"></div>
+</div>
+
+<div class="cpanel" data-c="my" role="tabpanel" hidden>
+<div class="cph"><img src="av/my.webp" alt=""><div><h3>米歪</h3><p>台灣 VTuber・短影音剪輯（2026.10 –）・IG・YT 同步發布</p></div>
+<div class="gs"><div><b>15</b><small>支短影音</small></div><div><b>全程</b><small>剪輯</small></div></div>
+<a class="btn" href="https://www.instagram.com/813miy/">看 IG</a></div>
+<div class="shortg"><div id="gShort"></div><div class="eps"><p>我剪的短影音，點了直接到 IG 觀看。</p><ol id="miyList"></ol></div></div>
+</div>
+</div></section>
+
+<style>
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.case .tile{border-radius:0}.case .bd{padding:18px 20px 22px;display:flex;flex-direction:column;gap:10px}
+.case h3{font-size:22px}.case .k{font-size:13px;color:var(--acc);font-weight:700}
+.case dl{margin:0;display:grid;gap:8px;font-size:15px}.case dt{font-weight:700;font-size:13px;color:var(--mute)}.case dd{margin:0}
+.bar{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}.bar i{display:block;height:8px;border-radius:4px;background:var(--acc)}
+@media(max-width:860px){.cases{grid-template-columns:1fr}}
+</style>
+<section class="band" style="padding-top:0"><div class="in">
+<h2>剪輯案例</h2><p class="lead">三支最能說明我怎麼剪片的影片。</p>
+<div class="cases" id="cases"></div>
+</div></section>
+
+
+
+<style>
+.live{background:#1d1530;color:#efe9ff}
+.live .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.screen{aspect-ratio:16/9;border-radius:16px;background:#120d1f;border:1px solid #3b2d5c;display:grid;place-items:center;text-align:center;padding:20px;position:relative}
+.screen .dot{position:absolute;top:14px;left:14px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}.screen .dot i{width:10px;height:10px;border-radius:50%;background:#ff5a5f;animation:pl 1.6s infinite}
+@keyframes pl{50%{opacity:.25}}
+.live .lead{color:#c5b8e6}.live ul{margin:18px 0 0;padding-left:1.2em;color:#ddd3f5}.live li{padding:3px 0}
+.live .btn{border-color:#efe9ff;color:#efe9ff}.live .btn.p{background:#9146ff;border-color:#9146ff;color:#fff}
+@media(max-width:860px){.live .in{grid-template-columns:1fr}}
+</style>
+<section class="band live" id="live"><div class="in">
+<div class="screen"><span class="dot"><i></i>Twitch</span><div><svg viewBox="0 0 24 24" width="56" height="56" fill="#9146ff" aria-hidden="true"><path d="M4.3 3 3 6.4v13.4h4.6V22h2.6l2.2-2.2h3.5l4.6-4.6V3H4.3Zm15 11.4-2.7 2.6h-4.2l-2.3 2.3V17H6.4V4.7h12.9v9.7Zm-2.6-5.4v4.6H15V9h1.7Zm-4.6 0v4.6h-1.7V9h1.7Z"/></svg><p style="margin:8px 0 0;font-weight:700">twitch.tv/kaijun0109</p></div></div>
+<div>
+<h2>來看台</h2>
+<p class="lead">純聊天、純玩遊戲的輕鬆台，不教學也不看比賽，來就是一起玩。</p>
+<ul><li>常常有抽獎活動，開台時注意聊天室公告</li><li>用頻道點數換「抽獎券」參加</li><li>聊天室直接跟我聊</li></ul>
+<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:24px"><a class="btn p" href="https://www.twitch.tv/kaijun0109">追隨 Twitch</a><a class="btn" href="https://discord.gg/RewxB3j4Fn">加入 Discord 群組</a></div>
+</div>
+</div></section>
+
+<style>
+.about .in{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,64px)}
+.avatar{aspect-ratio:4/5;border-radius:20px;background:#fff;overflow:hidden;border:1px solid var(--line);position:relative}.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.tl{list-style:none;margin:20px 0 0;padding:0}.tl li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.tl b{display:block}.tl small{color:var(--mute)}.tl .y{color:var(--mute);font-size:14px;white-space:nowrap}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.tools span{font-size:14px;padding:4px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+@media(max-width:760px){.about .in{grid-template-columns:1fr}.avatar{max-width:280px}}
+</style>
+<section class="band about" id="about"><div class="in">
+<div class="avatar"><img src="av/persona.webp" alt="楷俊的人設圖" loading="lazy"></div>
+<div>
+<h2>關於我</h2>
+<p class="lead">從剪自己的影片開始，累計剪過 500 支以上的長影片。剪片的時候想的是觀眾什麼時候會笑、什麼時候會緊張；寫模組的時候想的是拍出來好不好看。兩件事我都自己來，所以企劃到成片可以一手包辦。</p>
+<ul class="tl">
+<li><span class="y">2026.11 –</span><div><b>Zico利扣｜長片剪輯</b><small>GTA6 系列，毛片以外全部剪輯，最高單支 30.5 萬觀看</small></div></li>
+<li><span class="y">2026.10 –</span><div><b>米歪｜短影音剪輯</b><small>短影音剪輯 15 支</small></div></li>
+<li><span class="y">2026.05 –</span><div><b>方塊Boy｜模組開發</b><small>10 個客製作品，從玩法設計到拍攝支援</small></div></li>
+<li><span class="y">2025.08 –</span><div><b>方塊Boy｜剪輯師</b><small>23 支長片，最高單支 198 萬觀看</small></div></li>
+<li><span class="y">2024 –</span><div><b>阿斯｜粗剪</b><small>100 支以上</small></div></li>
+<li><span class="y">2023.07 –</span><div><b>Minecraft 頻道</b><small>無限軌道計畫等長期企劃，6,180 訂閱</small></div></li>
+<li><span class="y">2023.04 –</span><div><b>特戰英豪頻道</b><small>教學與選手故事，2.7 萬訂閱；兩個頻道共 400 支以上長影片</small></div></li>
+</ul>
+<div class="tools"><span>剪映</span><span>Premiere Pro</span><span>NeoForge（Java）</span><span>資料包</span></div>
+</div>
+</div></section>
+
+<style>
+.hire{border-top:1px solid var(--line)}
+.svc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
+.sv{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.sv h3{font-size:24px}.sv .pr{font:900 28px "Noto Serif TC",serif;color:var(--acc);margin:10px 0}
+.sv ul{margin:0;padding-left:1.2em;color:var(--mute)}.sv li{padding:3px 0}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:36px;counter-reset:s}
+.st{padding:18px 18px 0 0;border-top:3px solid var(--ink);position:relative}.st::before{counter-increment:s;content:counter(s);position:absolute;top:-16px;left:0;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14px}
+.st b{display:block;margin-top:8px}.st p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.contact{margin-top:44px;padding:clamp(24px,4vw,44px);border-radius:20px;background:var(--ink);color:var(--bg);display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+.contact h3{font-size:clamp(26px,3.5vw,38px)}.contact p{margin:6px 0 0;opacity:.75}
+.contact .btn{border-color:var(--bg);color:var(--bg)}.contact .btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+@media(max-width:760px){.svc{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr;row-gap:32px}}
+</style>
+<section class="band hire" id="hire"><div class="in">
+<h2>合作</h2><p class="lead">接長片剪輯和 Minecraft 客製模組。報價看素材量與功能而定，先聊聊你的需求。</p>
+<div class="svc">
+<div class="sv"><h3>長影音剪輯</h3><div class="pr">依素材報價</div><ul><li>實況精華、企劃影片</li><li>含剪輯、字幕、字卡、音效</li><li>第一支以優惠價合作，確認風格再談後續</li><li>含 2 次免費修改</li></ul></div>
+<div class="sv"><h3>Minecraft 客製開發</h3><div class="pr">NT$1,500 起</div><ul><li>小型功能（單一規則、指令機制）：約 NT$1,500～3,000</li><li>完整企劃模組（自訂道具、生物、多套系統）：NT$5,000 起</li><li>交付後協助測試，確保拍攝時正常運作</li></ul></div>
+</div>
+<div class="steps">
+<div class="st"><b>需求溝通</b><p>剪輯：類型、素材長度、成片長度、參考影片。模組：玩法規則、版本、拍攝日期。</p></div>
+<div class="st"><b>報價確認</b><p>確認範圍、價格與交期後開始。</p></div>
+<div class="st"><b>首支合作</b><p>剪輯先做一支確認風格；模組先整理功能清單，雙方確認再動工。</p></div>
+<div class="st"><b>製作交付</b><p>剪輯含 2 次修改；模組交付後協助測試。</p></div>
+</div>
+<style>
+.cl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:36px}
+.cw{display:flex;gap:14px;align-items:center;padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--card);text-decoration:none}
+.cw .ini{width:52px;height:52px;border-radius:50%;object-fit:cover;display:grid;place-items:center;font:900 22px "Noto Serif TC",serif;color:#fff;flex:none}
+.cw b{display:block;font-size:17px}.cw small{color:var(--mute);font-size:13px}
+@media(max-width:760px){.cl{grid-template-columns:1fr}}
+</style>
+<style>
+.brands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.bd{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.bd .tile{border-radius:0}
+.bd .bi{padding:14px 16px 18px;display:grid;gap:4px}
+.bd .bn{font:900 20px "Noto Serif TC",serif}.bd .bp{font-size:14px;color:var(--mute)}
+.bd .bt{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bd .bt span{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--accbg);color:var(--acc);font-weight:700}
+@media(max-width:760px){.brands{grid-template-columns:1fr}}
+</style>
+<p class="lbl" style="margin-top:44px;color:var(--mute)">品牌合作・搞機時間</p>
+<div class="brands" id="brands"></div>
+<p class="lbl" style="margin-top:44px;color:var(--mute)">合作過的頻道</p>
+<div class="cl" style="margin-top:0">
+<a class="cw" href="https://www.youtube.com/@cubeboy_tw"><img class="ini" src="av/cb.webp" alt=""><span><b>方塊Boy</b><small>長片剪輯 23 支・客製模組 10 個</small></span></a>
+<a class="cw" href="https://www.youtube.com/@%E9%98%BF%E6%96%AFasuperman"><img class="ini" src="av/as.webp" alt=""><span><b>阿斯</b><small>粗剪 100 支以上・合作影片</small></span></a>
+<a class="cw" href="https://www.youtube.com/@Zico_69"><img class="ini" src="av/zc.webp" alt=""><span><b>Zico利扣</b><small>GTA6 系列長片剪輯 5 支</small></span></a>
+<a class="cw" href="https://www.instagram.com/813miy/"><img class="ini" src="av/my.webp" alt=""><span><b>米歪</b><small>短影音剪輯 15 支</small></span></a>
+</div>
+<div class="contact"><div><h3>有案子想聊？</h3><p>Email：eddiefankg930109@gmail.com　IG：@kaijun.0109</p></div>
+<div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn p" href="mailto:eddiefankg930109@gmail.com">寄信給我</a><a class="btn" href="https://www.instagram.com/kaijun.0109">IG 私訊</a></div></div>
+</div></section>
+
+<footer class="band" style="padding-block:28px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)"><div class="in">© 2026 楷俊 KaiJun・觀看數更新於 2026 年 12 月 17 日</div></footer>
+
+<script>
+{
+const yt=id=>'https://www.youtube.com/watch?v='+id;
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const thumb=id=>`<img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">`;
+const sec=d=>{const p=d.split(':').map(Number);return Math.floor(p.reduce((a,b)=>a*60+b,0)/3)};
+const pv=(id,s)=>`data-v="${id}" data-s="${s||90}"`;
+const fmt=n=>n>=1?n+' 萬':Math.round(n*10000).toLocaleString();
+
+// 方塊Boy 長片剪輯：[影片ID, 標題, 觀看(萬), 片長, 亮點, 模組名稱]
+const E=[
+['cjSi6QsL6Wg','4 個人擠在一格空島',198,'34:55','掉出去就死的空中生存'],
+['ktEabJV5RGY','死亡天使 Death Angel',116,'47:10','講話會吸引怪物，一萬格內全員集合'],
+['gtigdtJh2HM','偽人紅月',116,'37:17','用音效和節奏鬆緊做出被追殺的壓迫感'],
+['VpFjFoTUaT4','共享血量和背包，全員集合',104,'44:23','4 視角 × 2 小時 → 44 分鐘'],
+['01nRR78WU6Q','4 人變成 4 大 Boss 屠龍',103,'44:46','四種 Boss 能力合作擊殺終界龍'],
+['TGmP7FvvPDc','每 4 秒岩漿上升',77,'38:42','殺掉其他人，或活到最後'],
+['Zqzq9j6QNOs','抽乾地獄岩漿海',71,'37:47','紓壓向大工程'],
+['Gr1-6VJPCic','基岩中的鬼抓人',64,'37:56','破壞基岩後的追逐戰'],
+['wyA7VmXBewQ','受困寒冷雪山',62,'1:10:38','4 人被怪物包圍的求生'],
+['wwwRyezhy9o','麥塊 Peak 空難逃生',60,'59:02','合作攀岩到山頂'],
+['YwZSTobBuPU','和 4 個小人挑戰終界龍',59,'57:56','模組開發＋剪輯','方塊夥伴'],
+['aT5jSH33-ao','只能騎在機車上生存',59,'51:55','交通事故不斷的生存'],
+['8_ewBotMqBg','一人一面・重力分散',59,'47:55','只有一格方塊的合作生存'],
+['mwXem1pyJdE','收集地獄 129 種物品',52,'46:17','模組開發＋剪輯','地獄圖鑑'],
+['vHoGnVCQ5lI','清理超巨大島嶼沙灘',49,'1:00:44','模組開發＋剪輯','淨灘'],
+['yysR5W-bdXg','1000 萬元誰最快賺到',42,'45:14','模組開發＋剪輯','方塊首富'],
+['i4nJ60rUi-4','超神能力與無藥可救的弱點',42,'1:05:27','模組開發＋剪輯','沒用能力'],
+['swONwQQqxMc','邊界螺旋跑酷塔',40,'1:10:24','模組開發＋剪輯','同步跑酷'],
+['VoDXhVZsA6M','麥塊派對小遊戲王',38,'1:13:59','多款小遊戲串成一支'],
+['0HWPK0s7Scg','麥塊生物賓果',36,'50:18','模組開發＋剪輯','生物賓果'],
+['pMF_moyIA_s','Minecraft 賽車王',32,'48:36','分割畫面同步呈現雙視角','方塊賽車'],
+['NBFPE9anK0Q','只能用個人指定顏色物品',31,'1:00:10','剪輯＋分隊後期設計'],
+['PBMd3hlhGsM','團隊默契・邊界螺旋跑酷塔',26,'1:14:41','跑太快會害死隊友']];
+
+// 客製作品：[名稱, 介紹, 類型, 版本, 影片ID, 觀看(萬), 我負責, 隱藏]
+const M=[
+['方塊首富','在虛空世界挖礦賺錢，還能用 TNT 和詛咒互相陷害，最先賺到 1000 萬的人獲勝。','模組','1.21.1','yysR5W-bdXg',42,'開發＋剪輯'],
+['方塊賽車','開方塊賽車跑賽道、搶道具箱，用香蕉皮和藍色砲彈攻擊對手。','模組','1.21.9','pMF_moyIA_s',32,'開發＋剪輯'],
+['淨灘','全隊合力撿完島上 5 萬個垃圾，撿越多工具越強，從夾子升級到黑洞槍。','模組','1.21.1','vHoGnVCQ5lI',49,'開發＋剪輯'],
+['方塊夥伴','召喚專屬小夥伴，幫它穿裝備，它會跟著你戰鬥，死了也會自動復活。','模組','1.21.1','YwZSTobBuPU',59,'開發＋剪輯'],
+['地獄圖鑑','全伺服器一起在地獄收集 129 種物品，填滿圖鑑解鎖強力道具。','模組','1.21.1','mwXem1pyJdE',52,'開發＋剪輯'],
+['生物賓果','每隊一張 5×5 生物賓果卡，獵殺卡上的生物，搶先連線就贏。','模組','1.21.11','0HWPK0s7Scg',36,'開發＋剪輯'],
+['同步跑酷','被綁在極窄邊界裡一起跑酷，一個人死，全員重來。','模組','1.21.11','swONwQQqxMc',40,'開發＋剪輯'],
+['沒用能力','每人拿到一個超神能力，卻同時附帶一個無藥可救的弱點，帶著這組能力挑戰終界龍。','模組','1.21.11','i4nJ60rUi-4',42,'開發＋剪輯'],
+['速度挑戰','遊戲速度隨機變換，下一秒可能慢動作，也可能直接暴衝。','模組','26.2','Tqh06-BMloA',38,'模組開發'],
+['文字材質包','整個世界換成白底黑字，方塊和生物都只用文字呈現。','材質包','','rkXPUgo6rc0',40,'開發'],
+['皮膚錯亂','','模組','1.21.11','',0,'',true]];
+
+const MIYYT=['YNUBUN_O-uU','NOcvsBShcnc','8sHI2V77V8E'];
+const MIY=['DetvsnfSHMY','De4P005yhRd','DfCZ6YBytTy','DfFAMRoSICf','DfHiH1eO9nA','DfMpsO9SVGD','DfUXPl2tHUM','DfZX5P2t0If','DfcK96gSu8U','DfhTiq7SSN3','Dfo5VyJyaXO','DfrrDVTSbzI','DfuBqLay-IF','Df4ZVlgNlgY','DgkLS08udvE'];
+
+const editCard=e=>`<a class="tile" data-k="edit" ${pv(e[0],sec(e[3]))} href="${yt(e[0])}" style="--c:hsl(${hue(e[0])} 30% 30%)">${thumb(e[0])}<span class="vw">${fmt(e[2])}</span>${e[5]?`<span class="bdg">含我的模組</span>`:''}<span class="nm">${esc(e[1])}</span>
+<span class="ov"><span class="m">${e[6]||'方塊Boy'}・${fmt(e[2])}次觀看・${e[3]}</span><span class="t">${esc(e[1])}</span><span class="h">${esc(e[4])}</span><span class="chips"><span>${e[7]||'剪輯'}</span>${e[5]?`<span>模組：${esc(e[5])}</span>`:''}</span></span></a>`;
+const modCard=m=>`<a class="tile" data-k="mod" ${pv(m[4])} href="${yt(m[4])}" style="--c:hsl(${hue(m[0])} 35% 28%)">${thumb(m[4])}<span class="bdg">${m[2]}${m[3]?'・'+m[3]:''}</span><span class="vw">${fmt(m[5])}</span><span class="nm">${esc(m[0])}</span>
+<span class="ov"><span class="m">${m[2]}${m[3]?'・MC '+m[3]:''}・影片 ${fmt(m[5])}次觀看</span><span class="t">${esc(m[0])}</span><span class="h">${esc(m[1])}</span><span class="chips"><span>${esc(m[6])}</span></span></span></a>`;
+const WV=[6,10,16,9,18,13,7,14,17,6,11,16,9,5,13,8];
+const miyCard=`<a class="tile" href="https://www.instagram.com/813miy/reels/" style="--c:#4d1f3f"><span class="miyc"><span class="ring"></span>
+<svg class="spark" viewBox="0 0 440 220" preserveAspectRatio="none" aria-hidden="true" fill="#f3d6e6"><path d="M150 40l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" opacity=".7"/><path d="M200 170l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" opacity=".5"/><circle cx="215" cy="70" r="2" opacity=".5"/><circle cx="120" cy="105" r="1.6" opacity=".4"/><circle cx="410" cy="200" r="2" opacity=".35"/></svg>
+<span class="num">${MIY.length}<small>支短影音</small></span>
+<span class="plat"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>IG Reels</span><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 8.5v7l6-3.5z"/><rect x="2.5" y="5" width="19" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="2"/></svg>YT Shorts</span></span>
+<span class="wave" aria-hidden="true">${WV.map(h=>`<i style="height:${h}px"></i>`).join('')}</span>
+<span class="fan">${MIYYT.map((id,i)=>`<span class="fr"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="pl"></span><span class="sd"><i></i><i></i><i></i></span>${i===2?'<span class="who"><img src="av/my.webp" alt=""><b></b></span>':''}<span class="pb" style="--p:${[70,45,30][i]}%"></span></span>`).join('')}</span></span><span class="nm">米歪｜短影音剪輯</span>
+<span class="ov"><span class="m">短影音・${MIY.length} 支・2026 年 10 月起</span><span class="t">米歪｜短影音剪輯</span><span class="h">全程剪輯，IG・YT 同步發布。點了到米歪的 IG。</span><span class="chips"><span>全程剪輯</span></span></span></a>`;
+
+const gEdit=document.getElementById('gEdit'),SHOW=8;
+gEdit.innerHTML=E.slice().sort((a,b)=>b[2]-a[2]).map(editCard).join('');
+const extra=[...gEdit.children].slice(SHOW);extra.forEach(t=>t.hidden=true);
+const mb=document.getElementById('moreEdit');
+mb.addEventListener('click',()=>{const open=mb.getAttribute('aria-expanded')!=='true';extra.forEach(t=>t.hidden=!open);mb.setAttribute('aria-expanded',String(open));mb.textContent=open?'收合':'展開全部 23 支';if(!open)gEdit.scrollIntoView({block:'start'})});
+const Z=[['YdBWFVanwSs','GTA6 進球館看球賽',30.5,'11:21','GTA6 能進球館看球賽，還能買限時聯動球衣'],['Q6hTJpnYaOE','闖進軍事基地偷戰鬥機',18.7,'9:32','闖進軍事基地偷戰鬥機'],['altp2uYvWew','第一次搶銀行連幹三間',9.3,'14:17','第一次搶銀行就連搶三間'],['owq2KBjLgrQ','劇情根本玩命關頭',6.9,'10:17','玩命關頭般的劇情，還驚見兩位 NBA 球星'],['IH8dxBpXuDc','啤酒怪盜搶珠寶店',2.4,'8:03','啤酒怪盜出現在各大珠寶店']].map(z=>[...z,'','Zico利扣','毛片以外全部剪輯']);
+document.getElementById('gZico').innerHTML=Z.map(editCard).join('');
+document.getElementById('gMod').innerHTML=M.filter(m=>!m[7]).sort((a,b)=>b[5]-a[5]).map(modCard).join('');
+document.getElementById('gShort').innerHTML=miyCard;
+document.getElementById('miyList').innerHTML=MIY.map((id,i)=>`<li><a href="https://www.instagram.com/813miy/reel/${id}/"><i>▶</i>第 ${i+1} 支</a></li>`).join('');
+const tabs=document.querySelectorAll('.cl-b'),panels=document.querySelectorAll('.cpanel');
+const pick=c=>{tabs.forEach(t=>t.setAttribute('aria-selected',String(t.dataset.c===c)));panels.forEach(p=>p.hidden=p.dataset.c!==c);try{localStorage.setItem('kj-client',c)}catch(e){}};
+tabs.forEach(t=>t.addEventListener('click',()=>pick(t.dataset.c)));
+try{const c=localStorage.getItem('kj-client');if(c&&document.querySelector(`.cl-b[data-c="${c}"]`))pick(c)}catch(e){}
+
+document.getElementById('sheet').innerHTML=[
+['BkJijE8nSG8','無課的夜市真的比較好嗎？','13.6 萬','我的頻道','8:00'],['IpSs8B37qYc','特戰名人堂 #3｜f0rsakeN','9 萬','我的頻道','15:00'],['fJD9hz_j_S8','每分鐘變身 ft. 阿斯','7.6 萬','我的頻道','15:00'],
+['PDmCyurn9ik','生存之旅 #70 請 AI 幫我蓋房子','5.6 萬','我的頻道','10:00'],['gtigdtJh2HM','偽人紅月','116.1 萬','剪輯作品','37:17'],['pMF_moyIA_s','Minecraft 賽車王','31.8 萬','模組＋剪輯','48:36']
+].map(e=>`<a class="tile" ${pv(e[0],sec(e[4]))} href="${yt(e[0])}" style="--c:hsl(${hue(e[0])} 30% 30%)">${thumb(e[0])}<span class="bdg">${e[3]}</span><span class="vw">${e[2]}</span><span class="nm">${esc(e[1])}</span></a>`).join('');
+
+const C=[
+['VpFjFoTUaT4','共享血量和背包，全員集合','多視角時間線整理',[['素材','4 人各自遊玩，4 個視角各約 2 小時'],['難點','四條故事線要讓觀眾同時看懂，最後自然收束到全員會合'],['做法','先對齊四個視角的時間線，再規劃切換時機，讓每條線都有推進感']],[480,44]],
+['pMF_moyIA_s','Minecraft 賽車王','多人同步・分割畫面',[['素材','4 人同時競速，4 個視角各約 1.5 小時'],['難點','精彩時刻常常同時發生，只放一邊就漏掉笑點'],['做法','重疊時用分割畫面呈現雙視角，其餘快速切換維持緊張感']],[360,48]],
+['gtigdtJh2HM','偽人紅月','氛圍營造・情緒起伏',[['題材','恐怖感來自被追殺的壓迫，不是單純嚇人'],['難點','中間有搞笑段落，切換太突兀會斷氣氛'],['做法','用音效和節奏鬆緊做壓迫感，緊張段落間穿插喘息']],null]];
+const vOf=id=>E.find(e=>e[0]===id);
+document.getElementById('cases').innerHTML=C.map(c=>{const e=vOf(c[0]);return `<article class="case"><a class="tile" ${pv(c[0],sec(e[3]))} href="${yt(c[0])}" style="--c:hsl(${hue(c[0])} 30% 30%)">${thumb(c[0])}<span class="vw">${fmt(e[2])}</span><span class="nm">${esc(c[1])}</span></a><div class="bd"><span class="k">${esc(c[2])}</span><h3>${esc(c[1])}</h3>${c[4]?`<div><div class="bar"><i style="width:100%"></i>素材 ${c[4][0]} 分鐘</div><div class="bar"><i style="width:${Math.round(c[4][1]/c[4][0]*100)}%"></i>成片 ${c[4][1]} 分鐘</div></div>`:''}<dl>${c[3].map(r=>`<div><dt>${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl></div></article>`}).join('');
+
+const fv=n=>n>=10000?(Math.round(n/1000)/10)+' 萬':n.toLocaleString();
+const vtile=(id,t,v,extra='')=>`<a class="tile" ${pv(id)} href="${yt(id)}" style="--c:hsl(${hue(id)} 28% 26%)">${thumb(id)}${extra}<span class="vw">${fv(v)}</span><span class="nm">${esc(t)}</span></a>`;
+document.getElementById('vtNew').innerHTML=[
+['gxdwo6JfidI','紫金 3.0 組合包評測',102360,'2 週前'],['b-lkVoNQNSQ','特戰名人堂 #6｜TenZ',37324,'3 週前'],['Lmemj-z-GVw','特戰名人堂 #5｜d4v41',48776,'1 個月前']
+].map(v=>vtile(v[0],v[1],v[2],`<span class="bdg">${v[3]}</span>`)).join('');
+document.getElementById('vtTop').innerHTML=[
+['BkJijE8nSG8','無課的夜市真的比較好嗎？',135513],['7huZ7irZUmg','發現夜市內幕｜課金 7 萬的帳號',130844],['y9SF46zKMZc','2025 刷到必買的 5 個暴徒造型',107221]
+].map((v,i)=>vtile(v[0],v[1],v[2],`<span class="rk">${i+1}</span>`)).join('');
+const art={
+hall:'<circle cx="230" cy="56" r="44" stroke-width="2"/><path d="M230 26l9 18 20 3-14 14 3 20-18-9-18 9 3-20-14-14 20-3z" fill="#fff" fill-opacity=".25"/><path d="M150 112c20-40 60-60 80-60M310 112c-20-40-60-60-80-60" stroke-width="2"/>',
+skin:'<path d="M150 112L250 0h30L180 112zM200 112L300 0h14L214 112z" fill="#fff" fill-opacity=".18" stroke="none"/><path d="M110 112L210 0" stroke-width="2"/>',
+map:'<path d="M120 0v112M170 0v112M220 0v112M270 0v112M100 30h220M100 70h220" stroke-width="1"/><circle cx="240" cy="54" r="26" stroke-width="2.5"/><path d="M240 18v18M240 72v18M204 54h18M258 54h18" stroke-width="2.5"/>',
+smoke:'<circle cx="220" cy="60" r="34" fill="#fff" fill-opacity=".16" stroke="none"/><circle cx="260" cy="44" r="26" fill="#fff" fill-opacity=".2" stroke="none"/><circle cx="270" cy="82" r="30" fill="#fff" fill-opacity=".12" stroke="none"/><circle cx="185" cy="80" r="20" fill="#fff" fill-opacity=".1" stroke="none"/>',
+block:'<rect x="190" y="20" width="36" height="36" fill="#fff" fill-opacity=".2" stroke="none"/><rect x="226" y="56" width="36" height="36" fill="#fff" fill-opacity=".14" stroke="none"/><rect x="262" y="20" width="36" height="36" stroke-width="2"/><rect x="154" y="56" width="36" height="36" stroke-width="2"/>'};
+const cov=(k,t,tag)=>`<div class="cov"><svg viewBox="0 0 300 112" preserveAspectRatio="xMaxYMid slice" fill="none" stroke="#fff" stroke-opacity=".4" aria-hidden="true">${art[k]}</svg><span>${esc(tag)}</span><b>${esc(t)}</b></div>`;
+const SC=(k,c,t,tag,p,items)=>{const mx=Math.max(...items.map(i=>i[2]));return `<div class="sc" style="--k:${c}">${cov(k,t,tag)}<p>${esc(p)}</p><ul>${items.map(i=>`<li><a href="${yt(i[0])}"><span class="t">${esc(i[1])}</span><span class="v">${fv(i[2])}</span><i style="--w:${Math.max(6,Math.round(i[2]/mx*100))}%"></i></a></li>`).join('')}</ul></div>`};
+document.getElementById('vtSeries').innerHTML=[
+SC('hall','#b8860b','特戰名人堂','6 集・更新中','傳奇選手和戰隊的故事，從低谷到奪冠。',[['IpSs8B37qYc','#3 f0rsakeN',89624],['Lmemj-z-GVw','#5 d4v41',48776],['b-lkVoNQNSQ','#6 TenZ',37324],['AuLD5K9ei_I','#4 LOUD 戰隊',25750]]),
+SC('skin','#c2410c','夜市・造型評測','每支都抽獎','夜市分析、新造型開箱評測，留言就能參加抽獎。',[['BkJijE8nSG8','無課的夜市真的比較好嗎？',135513],['7huZ7irZUmg','發現夜市內幕｜課金 7 萬的帳號',130844],['y9SF46zKMZc','2025 必買的 5 個暴徒造型',107221],['gxdwo6JfidI','紫金 3.0 組合包',102360],['V7qrSIeuIvo','2026 冠軍組合包',52813]]),
+SC('map','#2563eb','戰場分析','S1・S2','一格一格拆解職業選手的打法和判斷。',[['8yQkjTOeo7M','Jinggg 的芮茲怎麼進點',56771],['SfOIP-uB0-Y','nAts 穩定不著急的打法',10480],['xYPJdByDmrY','高端夜戮的臨場選擇',10346],['7zYy7V1LXuk','Aspas 頂級決鬥操作',8742]]),
+SC('smoke','#0f766e','新手教學・下煙小教室','教學','從站位、指揮到煙霧，一步一步變強。',[['fry-Vr7mBxk','新手常犯的 5 個錯誤',71093],['xNgKApmO5GQ','7 個銅牌玩家的壞習慣',61722],['MAez590MnSg','5 分鐘學會增加槍法',52317],['3-GU31HitVY','新手怎麼找靈敏度',46594],['-LW2gKlSuRM','下煙小教室 #9 頂峰亭閣',15484]])].join('');
+const stop=s=>`<div class="stop${s[3]>=10000?' hot':''}" style="--h:${hue(s[0])}"><a href="${yt(s[0])}"><span class="cv">${thumb(s[0])}</span><small>${s[1]}</small><b>${esc(s[2])}</b><span>${fv(s[3])} 次觀看</span></a></div>`;
+document.getElementById('mcTop').innerHTML=[
+['fJD9hz_j_S8','每分鐘變身 ft. 阿斯',76085],['uc48AbRpwt8','9 個生存好用輔助模組介紹',65742],['PDmCyurn9ik','生存之旅 #70｜請 AI 幫我蓋房子',56194]
+].map((v,i)=>vtile(v[0],v[1],v[2],`<span class="rk">${i+1}</span>`)).join('');
+document.getElementById('mcJourney').innerHTML=[
+['kIyEulGOkQc','#1','開局就遇到骷弓生怪磚',3962],['s-bLkUpEHHs','#6','房屋完工，告別小屋',1625],['U8_zrwD4WJQ','#10','高效率骷弓生怪塔',12055],['qWb5gnIQN2E','#21','無限甘蔗＆竹子機',6906],['SLJkVbeid6w','#34','全自動安德經驗塔',6780],['0mU3s01jq5E','#47','全自動刷沙機',9376],['UFHIuHZXDvY','#51','烈焰神生怪塔',13671],['bJ8lpofa31o','#54','無限黑曜石機・近況閒聊',4934],['PDmCyurn9ik','#70','請 AI 幫我蓋房子',56194],['hDwb3WS9o9Q','#73','地獄幽靈農場',10980],['k1hNDOeTPwk','#77','海豚入住沉屍塔',6583],['aHdqFSiPh1A','#86','全自動炸樹機',32482],['rOYHYDW2hdY','#90','花 10 小時準備禮物給阿斯',6018],['nAHWqfm5y8k','#91','26.1.2 新版本回歸',950]
+].map(stop).join('');
+document.getElementById('mcRail').innerHTML=[
+['KTABwuyYrG8','序章','正式加入秋風團，先挖礦',8657],['tASvtaJsToA','序章','比原版強 10 倍的木頭機',5539],['Ca_pLL9S6OY','序章','11 個人用大砲打終界龍',4667],['DzDdkWmmidU','EP.6','地下產業鏈開搞',4449],['G3ErRok6hgo','EP.8','鑽石商店開張',4239],['FE6vUNNbG1w','EP.13','主世界無限岩漿',3558],['oMpjf3ciEv8','EP.17','超級蒸汽機供應全市',2932],['aqMuQGFThI0','EP.22','火車站前置・無限鐵軌',2160],['v7KjtgAgUvI','EP.26','第一台火車完工',1697],['imROcVQzAL4','EP.31','家裡的大火車站',1243],['T6RWn1dekWs','後期','海底隧道連到團員家',931],['7frg75yUc30','後期','港口完工・水路連接',394],['yxthExXrUFM','後期','這個世界終於有地圖',382],['2fnFqubgOx8','完結','對外轉運站，完結灑花',577]
+].map(stop).join('');
+document.getElementById('mcSeries').innerHTML=[
+SC('block','#a16207','極限生存 S1','8 集','一條命的生存系列，死了就結束。',[['WintEaHL9gI','一集做了六個自動農場',5303],['DscwObl_5yM','超簡易村民機＆鐵巨人塔',4472],['ZDTnOjOx4Y0','超高效苦力怕塔',838],['pxLk9vIAOIA','全新系列開跑',777]]),
+SC('block','#4d7c0f','特別篇・挑戰影片','22 集','地圖遊玩、規則很怪的挑戰，和朋友 PK。',[['fJD9hz_j_S8','每分鐘變身 ft. 阿斯',76085],['M8j-xIwLAec','共用背包賓果對決 ft. 阿斯',8998],['MdSr8fOzkmU','終界 50 日生存',3354],['nEuJokvsekc','一格區塊的世界生存',2209],['Zm-xAUUAZ4Q','坑爹地圖，死了兩百次',1044]])].join('');
+
+const BR=[
+['mdihDXOEpbc','COMICA','EJoy D10 Pro 無線麥克風','2026.09',2933,['全支開箱','實測比較','留言抽獎']],
+['7whVOqh4OMo','FIFINE','AmpliGame AM8 麥克風','2025.06',10397,['全支開箱','留言抽獎']],
+['yRWxMwMt93E','X-raypad','蜂² / 蜂²魅 滑鼠墊','2024.11',4602,['全支開箱','留言抽獎 ×4']]];
+document.getElementById('brands').innerHTML=BR.map(b=>`<article class="bd">${vtile(b[0],b[1]+'｜'+b[2],b[4])}<div class="bi"><span class="bn">${esc(b[1])}</span><span class="bp">${esc(b[2])}・${b[3]}</span><span class="bt">${b[5].map(t=>`<span>${esc(t)}</span>`).join('')}</span></div></article>`).join('');
+const TK=['特戰頻道 2.7 萬訂閱','特戰名人堂・選手與戰隊故事','戰場分析・拆解職業打法','夜市分析・單支 13.6 萬觀看','下煙小教室・新手教學','Kaiの生存之旅 91 集','無限軌道計畫 45 集','Twitch 開台常有抽獎活動','長片・短影音剪輯，總觀看 1,500 萬+','Minecraft 客製模組 10 個'];
+document.getElementById('tick').innerHTML=[...TK,...TK].map(t=>`<span>${t}</span>`).join('');
+{const box=document.querySelector('.tick'),row=document.getElementById('tick');
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){let x=0,last=0;const run=t=>{const dt=last?Math.min(t-last,64):16;last=t;const half=row.scrollWidth/2;x+=dt*0.045;if(x>=half)x-=half;box.scrollLeft=x;requestAnimationFrame(run)};requestAnimationFrame(run)}}
+const ic={vt:'<img src="av/vt.jpg" alt="" style="border-radius:50%;width:44px;height:44px">',mc:'<img src="av/mc.webp" alt="" style="border-radius:50%;width:30px;height:30px">',yt:'<svg viewBox="0 0 24 24" fill="#e5302f" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8ZM9.8 15V9l5.7 3-5.7 3Z"/></svg>',
+tw:'<svg viewBox="0 0 24 24" fill="#9146ff" aria-hidden="true"><path d="M4.3 3 3 6.4v13.4h4.6V22h2.6l2.2-2.2h3.5l4.6-4.6V3H4.3Zm15 11.4-2.7 2.6h-4.2l-2.3 2.3V17H6.4V4.7h12.9v9.7Zm-2.6-5.4v4.6H15V9h1.7Zm-4.6 0v4.6h-1.7V9h1.7Z"/></svg>',
+tt:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.4 2.2 1.8 3.6 4 3.8v3.1a7.4 7.4 0 0 1-4-1.2v6.2A5.9 5.9 0 1 1 10.7 9v3.2a2.8 2.8 0 1 0 2 2.7V3h3.9Z"/></svg>',
+ig:'<svg viewBox="0 0 24 24" fill="none" stroke="#c13584" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#c13584"/></svg>',
+dc:'<svg viewBox="0 0 24 24" fill="#5865f2" aria-hidden="true"><path d="M19.5 5.3A17 17 0 0 0 15.3 4l-.5 1a16 16 0 0 0-5.6 0l-.5-1a17 17 0 0 0-4.2 1.3C1.8 9.3 1.1 13.2 1.4 17a17 17 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12 12 0 0 0 11.2 0l.4.3-1.7.8 1.1 1.8a17 17 0 0 0 5.2-2.6c.4-4.4-.7-8.3-3.1-11.7ZM8.5 14.7c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Zm7 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Z"/></svg>'};
+const SO=[['main','vt','https://www.youtube.com/@KaiJun-ef3fc','KaiJun0109 楷俊','主頻道・特戰英豪・2.7 萬訂閱'],['','mc','https://www.youtube.com/@KaiJun0109','楷俊 KaiJun','Minecraft・@KaiJun0109'],['','tw','https://www.twitch.tv/kaijun0109','kaijun0109','Twitch 直播'],['','tt','https://www.tiktok.com/@kaijun0109','@kaijun0109','抖音'],['','ig','https://www.instagram.com/kaijun.0109','@kaijun.0109','Instagram'],['','dc','https://discord.gg/RewxB3j4Fn','加入群組','Discord 社群']];
+document.getElementById('socials').innerHTML=SO.map(s=>`<a class="so ${s[0]}" href="${s[2]}">${ic[s[1]]}<span><b>${esc(s[3])}</b><small>${esc(s[4])}</small></span></a>`).join('');
+
+if(matchMedia('(hover:hover)').matches){let tm;
+document.addEventListener('mouseover',ev=>{const t=ev.target.closest('.tile[data-v]');if(!t||t.querySelector('.pv'))return;clearTimeout(tm);tm=setTimeout(()=>{const f=document.createElement('iframe');f.className='pv';f.allow='autoplay';f.tabIndex=-1;f.title='預覽';f.src=`https://www.youtube-nocookie.com/embed/${t.dataset.v}?autoplay=1&mute=1&controls=0&start=${t.dataset.s}&playsinline=1&modestbranding=1&rel=0`;f.onload=()=>setTimeout(()=>f.classList.add('on'),600);t.insertBefore(f,t.querySelector('.vw')||t.firstChild.nextSibling)},450)});
+document.addEventListener('mouseout',ev=>{const t=ev.target.closest('.tile[data-v]');if(!t||t.contains(ev.relatedTarget))return;clearTimeout(tm);t.querySelector('.pv')?.remove()});}
+}
+</script>
+</body>
+</html>
